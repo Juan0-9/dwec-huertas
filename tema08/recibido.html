@@ -35,8 +35,26 @@
              · un párrafo #consulta donde se verá la parte de la URL que empieza por ?
              · una tabla de Bootstrap con dos columnas, «Campo (name)» y «Valor», y el <tbody id="datos"> vacío
              · un enlace «Volver al formulario» a index.html -->
+        <!-- GET: url depues de ? -->
+        <p id="consulta" class="text-body-tertiary rounded"></p>
 
-      </div>
+        <div
+          class="table-responsive"
+        >
+          <table
+            class="table table-primary"
+          >
+            <thead>
+              <tr>
+                <th scope="col">Campo</th>
+                <th scope="col">Valor</th>
+              </tr>
+            </thead>
+            <tbody id="datos">   </tbody>
+          </table>
+        </div>
+        
+<button type="button" class="btn btn-outline-dark" onclick="window.location.href='index.html'">Volver al formulario</button>
     </section>
   </main>
 
