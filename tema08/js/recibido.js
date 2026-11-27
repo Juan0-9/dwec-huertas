@@ -13,9 +13,44 @@ console.log("Ha llegado:", location.search);
 // El modelo: un dato suelto, por su name
 const parametros = new URLSearchParams(location.search);
 console.log("nombre =", parametros.get("nombre"));
- 
-// TODO: escribe location.search en #consulta (o «(nada)» si está vacío).
+const sinData = document.querySelector("#sinData");
 
-// TODO: recorre los parámetros con for (const [campo, valor] of parametros) y añade a #datos una fila <tr>
-//       por par: un <th> con el campo y un <td> con el valor (textContent: son datos de fuera, nada de innerHTML).
-// TODO: si no ha llegado ningún dato, muestra un aviso en la página.
+const consulta = document.querySelector("#consulta");
+if (location.search === "") {
+  consulta.textContent = "(nada)";
+} else {
+  consulta.textContent = location.search;
+}
+
+
+const tbody = document.querySelector("#datos");
+let total = 0;
+for (const [campo, valor] of parametros) {
+  const fila = document.createElement("tr");
+
+  const celdaCampo = document.createElement("th");
+  celdaCampo.scope = "row";
+  celdaCampo.textContent = campo;
+
+  const celdaValor = document.createElement("td");
+  if (valor === "") {
+    celdaValor.textContent = "(vacío)";
+  } else {
+    celdaValor.textContent = valor;
+  }
+  total++;
+  fila.append(celdaCampo, celdaValor);
+  tbody.append(fila);
+  console.log(`Fila añadida: ${campo} = ${valor}`);
+}
+
+
+if (total === 0) {
+  sinData.classList.remove("d-none");
+  const p = document.createElement("p");
+  p.textContent = "No se han recibio datos. Rellena el formulario."
+  sinData.append(p);
+  console.log("No ha llegado ningún dato");
+} else {
+  console.log(`Han llegado ${total} datos`);
+}
