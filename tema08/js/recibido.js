@@ -13,7 +13,7 @@ console.log("Ha llegado:", location.search);
 // El modelo: un dato suelto, por su name
 const parametros = new URLSearchParams(location.search);
 console.log("nombre =", parametros.get("nombre"));
-
+ 
 // TODO: escribe location.search en #consulta (o «(nada)» si está vacío).
 // TODO: recorre los parámetros con for (const [campo, valor] of parametros) y añade a #datos una fila <tr>
 //       por par: un <th> con el campo y un <td> con el valor (textContent: son datos de fuera, nada de innerHTML).

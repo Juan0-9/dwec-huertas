@@ -11,7 +11,7 @@
     usa e.target o la constante form.
   · let y const, nunca var. Compara siempre con ===. Comillas rectas.
 */
-
+ 
 console.log("app.js cargado");
 
 const form = document.querySelector("#inscripcion");
