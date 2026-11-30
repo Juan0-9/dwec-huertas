@@ -1,5 +1,5 @@
 /*
-  Tarea 8 · DWEC · [Tu nombre y apellidos]
+  Tarea 8 · DWEC · Juan Hakram Huertas Chergui
   Formulario de inscripción.
 
   Cómo usar esta plantilla:
@@ -35,6 +35,15 @@ function quitarError(campo) {
   //       y quítale "d-block".
   //       Ojo con los radio: el error es de todo el grupo. Si campo.type es "radio", quita "is-invalid"
   //       a todos los de su grupo: form.querySelectorAll(`[name="${campo.name}"]`).
+  if (campo.type === "radio") {
+    form.querySelectorAll(`[name="${campo.name}"]`).forEach(
+      (radio) => {
+        radio.classList.remove("is-invalid");
+      }
+    );
+  } else { 
+    campo.classList.remove("is-invalid");  
+  }
 }
 
 
@@ -44,8 +53,13 @@ function quitarError(campo) {
 
 // El texto de cada campo obligatorio cuando está vacío. La clave es el name (o el id, si no tiene name)
 const OBLIGATORIOS = {
-  nombre: "Escribe tu nombre y apellidos."
-  // TODO: email, email2, nacimiento, modalidad, taller y condiciones
+  nombre: "Escribe tu nombre y apellidos.",
+  email: "Escribe tu correo electrónico.",
+  email2: "Repite tu correo electrónico.",                   // email2 no tiene name: va por su id
+  nacimiento: "Indica tu fecha de nacimiento.",
+  modalidad: "Elige una modalidad.",
+  taller: "Elige un taller de la tarde.",
+  condiciones: "Tienes que aceptar las condiciones."
 };
 
 function mensajeDe(campo) {
@@ -55,6 +69,28 @@ function mensajeDe(campo) {
   //       · tooShort → «Escribe al menos N caracteres.» (campo.minLength)
   //       · patternMismatch, rangeUnderflow o rangeOverflow → campo.title
   //       · customError → campo.validationMessage (el de setCustomValidity)
+   const estado = campo.validity;
+
+   if (estado.valueMissing) {
+     return OBLIGATORIOS[campo.name || campo.id];
+   }
+   if (estado.typeMismatch) {
+     return "Escribe un correo válido, por ejemplo nombre@dominio.es.";
+   }
+   if (estado.tooShort) {
+     return `Escribe al menos ${campo.minLength} caracteres.`;
+   }
+   if (
+     estado.patternMismatch ||
+     estado.rangeUnderflow ||
+     estado.rangeOverflow
+   ) {
+     return campo.title;
+   }
+   if (estado.customError) {
+     return campo.validationMessage; 
+   }
+   return "Revisa este campo.";  
 }
 
 
@@ -65,11 +101,34 @@ function mensajeDe(campo) {
 
 form.addEventListener("submit", (e) => {
   // TODO 1: e.preventDefault(), para que no se envíe todavía.
+  e.preventDefault();
+  console.log("Submit:  compruebar los campos");
   // TODO 2: coge todos los campos: e.target.querySelectorAll("input, select, textarea").
+  const campos = e.target.querySelectorAll("input, select, textarea");
+  let primero = null;   
   // TODO 3: recórrelos con forEach. Si campo.checkValidity() es true, quitarError(campo);
   //         si no, mostrarError(campo, mensajeDe(campo)) y apúntate el primero que falla.
+  campos.forEach((campo) => {
+    if (campo.checkValidity()) {
+      quitarError(campo);
+    } else {
+      const mensaje = mensajeDe(campo);
+      mostrarError(campo, mensaje);
+      console.log(`Error en #${campo.id}: ${mensaje}`);
+      if (primero === null) {
+        primero = campo;
+      }
+    }
+  });
   // TODO 4: si alguno ha fallado, pon el foco en el primero (focus()) y no sigas (return).
+   if (primero !== null) {
+     console.log(`Error #${primero.id}`);
+     primero.focus();
+     return;
+   }
   // TODO 5: si todo está bien, envíalo de verdad: e.target.submit().
+  console.log("Envio: Envía el formulario por GET");
+  e.target.submit();
 });
 
 
