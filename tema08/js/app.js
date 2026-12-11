@@ -196,3 +196,4 @@ botonResumen.addEventListener("click", () => {
     "No se va -Reptite el Correo- solo sirve para comprobar en el navegador.";
   console.log(`Resumen: ${total} datos`);
 });
+
