@@ -148,7 +148,22 @@ function anotar3(e, fase) {
 //         está marcada y la caja que escucha es #medio (e.currentTarget.id), pare la propagación con
 //         e.stopPropagation(). Para que se vea, añade « → stopPropagation()» a la última línea:
 //         registro3.lastElementChild.append(" → stopPropagation()").
-
+document.querySelectorAll("#exterior, #medio, #interior").forEach((caja) => {
+  //fase de captura
+  caja.addEventListener("click", (e) => {
+    if (verCaptura.checked) {
+      anotar3(e, "captura");
+    }
+  }, true);
+  //fase de burbujeo
+  caja.addEventListener("click", (e) => {
+    anotar3(e, "burbujeo");
+    if (pararEnMedio.checked && e.currentTarget.id === "medio") {
+      e.stopPropagation();
+      registro3.lastElementChild.append(" → stopPropagation()");
+    }
+  });
+});
 // ============================================================
 // Ejercicio 4 · Delegación: un solo manejador para toda la lista
 // ============================================================
@@ -166,20 +181,58 @@ function actualizarTotal() {
 // TODO: crea un <li> como los del HTML (copia sus clases) con un <span class="flex-grow-1"> para el texto y un
 //       <button type="button" class="btn-close" aria-label="Borrar">, y añádelo a #ideas.
 //       Ojo: sin addEventListener. De los clics ya se encarga la lista.
-function crearIdea(texto) {}
+function crearIdea(texto) {
+  const li = document.createElement("li");
+  li.classList.add("list-group-item", "d-flex", "align-items-center", "py-1");
+  const span = document.createElement("span");
+  span.classList.add("flex-grow-1");
+  span.textContent = texto;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.classList.add("btn-close");
+  button.setAttribute("aria-label", "Borrar");
+  li.append(span, button);
+  ideas.append(li);
+  console.log(`Ejercicio 4 · Idea creada: "${texto}"`);
+}
 
 // TODO: submit de #formIdea: cancela el envío. Si #idea está vacía (trim), márcala con "is-invalid" (el aviso ya
 //       está en el HTML) y no sigas. Si no, quítale "is-invalid", llama a crearIdea(), vacía el formulario con
 //       e.target.reset() y llama a actualizarTotal().
 //       Y al escribir en #idea (evento input), quítale "is-invalid".
-
+document.querySelector("#formIdea").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const texto = idea.value.trim();
+  if (texto === "") {
+    idea.classList.add("is-invalid");
+    return;
+  }
+  idea.classList.remove("is-invalid");
+  crearIdea(texto);
+  e.target.reset();
+  actualizarTotal();
+});
+idea.addEventListener("input", () => {
+  idea.classList.remove("is-invalid");
+});
 // TODO: la delegación. UN solo manejador de click en #ideas, no uno en cada <li>:
 //       · const li = e.target.closest("li"); si es null, no hagas nada;
 //       · si lo pulsado (e.target) tiene la clase "btn-close", borra el li con remove();
 //       · si no, alterna en el li las clases "text-decoration-line-through" y "text-body-secondary";
 //       · al final, actualizarTotal().
 //       Comprueba que funciona igual con las dos ideas del HTML que con las que añades.
-
+ideas.addEventListener("click", (e) => {
+  const li = e.target.closest("li");
+  if (li===null) return;
+  if (e.target.classList.contains("btn-close")) {
+    li.remove();
+  } else {
+    li.classList.toggle("text-decoration-line-through");
+    li.classList.toggle("text-body-secondary");
+  }
+  actualizarTotal();
+});
+// Al cargar la página, escribe el total de ideas ya tachadas (si las hay)
 actualizarTotal();
 
 // ============================================================
@@ -191,10 +244,14 @@ const REGLAS = {
   dni: /^[0-9]{8}[A-Z]$/i, // ya está hecha: es el modelo
   // TODO: cp: cinco cifras y, al principio, una provincia de 01 a 52. Pista: tres posibilidades
   //       entre paréntesis y separadas por | : 0 y una cifra de 1 a 9, de 1 a 4 y cualquier cifra, 5 y de 0 a 2.
+  cp: /^(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}$/,
   // TODO: telefono: nueve cifras; la primera, 6, 7, 8 o 9.
+  telefono: /^[6789][0-9]{8}$/,
   // TODO: matricula: cuatro cifras, un espacio opcional (?) y tres consonantes, sin vocales, Ñ ni Q.
+  matricula: /^[0-9]{4}\s?[BCDFGHJKLMNPRSTVWXYZ]{3}$/i,
   // TODO: correo: algo, una @, algo, un punto y al menos dos letras al final ({2,}, no {2,4}).
   //       Constrúyela por partes y pruébala en regex101.com antes de ponerla aquí.
+  correo: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 };
 
 // TODO: delegación otra vez. UN solo manejador del evento input en #comprobador (el input de los campos sube):
@@ -202,13 +259,36 @@ const REGLAS = {
 //       · escribe la expresión en #patron con String();
 //       · si el valor (trim) está vacío, quita "is-valid" e "is-invalid" y no sigas;
 //       · si no, compruébalo con test() y pon "is-valid" o "is-invalid" (classList.toggle con segundo parámetro).
+document.querySelector("#comprobador").addEventListener("input", (e) => {
+  const campo = e.target;
+  const regla = REGLAS[campo.id];
+  document.querySelector("#patron").textContent = String(regla);
+  const valor = campo.value.trim();
+  if (valor === "") {
+    campo.classList.remove("is-valid", "is-invalid");
+    return;
+  }
+  const esValido = regla.test(valor);
+  campo.classList.toggle("is-valid", esValido);
+  campo.classList.toggle("is-invalid", !esValido);
+  console.log(`Ejercicio 5 · Campo: ${campo.id}, Valor: "${valor}", Patrón: ${regla}, Válido: ${esValido}`);
+});
 
 // TODO: clic en #ocultar, con la expresión /[6789][0-9]{8}/g (la g: todas las coincidencias, no solo la primera):
 //       · match() sobre el texto de #texto5 para contar los teléfonos (ojo: devuelve null si no hay ninguno);
 //       · replace() para cambiarlos por "*********" y escribir el resultado en #resultado5;
 //       · el total en #aviso5: «Teléfonos ocultados: 3.».
 //       Después prueba a quitar la g: ¿qué cambia?
-
+document.querySelector("#ocultar").addEventListener("click", () => {
+  const texto = document.querySelector("#texto5").textContent;
+  const regex = /[6789][0-9]{8}/g;
+  const coincidencias = texto.match(regex);
+  const total = coincidencias ? coincidencias.length : 0;
+  const resultado = texto.replace(regex, "*********");
+  document.querySelector("#resultado5").textContent = resultado;
+  document.querySelector("#aviso5").textContent = `Teléfonos ocultados: ${total}.`;
+  console.log(`Ejercicio 5 · Teléfonos ocultados: ${total}`);
+});
 // ============================================================
 // Ejercicio 6 · Preferencias en cookies
 // ============================================================
@@ -226,7 +306,9 @@ function guardarCookie(nombre, valor) {
 //       document.cookie es un texto: "tema=oscuro; nombre=Luc%C3%ADa". Trocéalo con split("; ") y busca con
 //       find() el trozo que empieza (startsWith) por `${nombre}=`. El valor es todo lo que va detrás de ese "=":
 //       no uses split("="), que se pierde lo que haya detrás de un segundo "=".
-function leerCookie(nombre) {}
+function leerCookie(nombre) {
+  
+}
 
 // TODO: vuelve a escribir la cookie vacía, con max-age=0 y el mismo path=/.
 function borrarCookie(nombre) {}
