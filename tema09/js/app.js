@@ -2,17 +2,6 @@
   Tarea 9 · DWEC · Juan Hakram Huertas Chergui
   Laboratorio de eventos.
 
-  Cómo usar esta plantilla:
-  · El HTML ya está hecho. Escribe tu código donde pone TODO y, cuando termines, borra el TODO.
-  · Los eventos, con addEventListener. El atributo onclick y la propiedad .onclick solo salen
-    en el ejercicio 1, para compararlos.
-  · Flechas en los callbacks; declaración, function nombre() { ... }, para las funciones con nombre.
-    Dentro de una flecha, this NO es el elemento: usa e.target o e.currentTarget.
-  · Los resultados se pintan en la página con createElement, textContent, classList y append.
-    Nada de alert().
-  · Cada ejercicio deja también su rastro en la consola con console.log().
-  · let y const, nunca var. Compara siempre con ===. Comillas rectas.
-  · El ejercicio 6 (cookies) solo funciona con Live Server, no abriendo el archivo con doble clic.
 */
 
 console.log("app.js cargado");
@@ -54,7 +43,7 @@ btnListener.addEventListener("click", () =>
   anotar1("addEventListener", "segundo manejador"),
 );
 
-// Forma 3: addEventListener suma manejadores, no los reemplaza.
+
 const btnUnaVez = document.querySelector("#btnUnaVez");
 btnUnaVez.addEventListener(
   "click",
