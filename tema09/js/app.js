@@ -42,30 +42,38 @@ function formaAtributo() {
   );
 }
 
-
-//       Pulsa el botón: ¿cuántas líneas salen? ¿Por qué?
+//Forma 2: la propiedad .onclick guarda un manejador de evento.
 const btnPropiedad = document.querySelector("#btnPropiedad");
-btnPropiedad.onclick = () => anotar1(" .onclick", "primer manejador");
-btnPropiedad.onclick = () => anotar1(" .onclick", "segundo manejador");
+btnPropiedad.onclick = () => anotar1("propiedad .onclick", "primer manejador");
+btnPropiedad.onclick = () => anotar1("propiedad .onclick", "segundo manejador");
 const btnListener = document.querySelector("#btnListener");
-btnListener.addEventListener("click", () => anotar1("addEventListener", "primer manejador"));
-btnListener.addEventListener("click", () => anotar1("addEventListener", "segundo manejador"));
+btnListener.addEventListener("click", () =>
+  anotar1("addEventListener", "primer manejador"),
+);
+btnListener.addEventListener("click", () =>
+  anotar1("addEventListener", "segundo manejador"),
+);
 
-//       ¿Por qué e.currentTarget y no e.target? Pulsa justo en el icono y mira los dos en la consola.
+// Forma 3: addEventListener suma manejadores, no los reemplaza.
 const btnUnaVez = document.querySelector("#btnUnaVez");
-btnUnaVez.addEventListener("click", (e) => {
-  anotar1("addEventListener con { once: true }", "solo una vez");
-  e.currentTarget.textContent = "Ya no responde";
-  console.log(`e.currentTarget: ${e.currentTarget.tagName}, e.target: ${e.target.tagName}`);
-}, { once: true });
+btnUnaVez.addEventListener(
+  "click",
+  (e) => {
+    anotar1("addEventListener con { once: true }", "solo una vez");
+    e.currentTarget.textContent = "Ya no responde";
+    console.log(
+      `e.currentTarget: ${e.currentTarget.tagName}, e.target: ${e.target.tagName}`,
+    );
+  },
+  { once: true },
+);
 // Ya está hecha: vacía el registro (también la usa el atajo del ejercicio 2)
 function limpiarRegistro1() {
   registro1.textContent = "";
 }
 
-
 const limpiar1 = document.querySelector("#limpiar1");
-limpiar1.addEventListener("click", () => limpiarRegistro1()); 
+limpiar1.addEventListener("click", () => limpiarRegistro1());
 // ============================================================
 // Ejercicio 2 · Teclado
 // ============================================================
@@ -85,8 +93,6 @@ function marcar(etiqueta, pulsada) {
   etiqueta.classList.toggle("text-bg-light", !pulsada);
 }
 
-// TODO: keydown en #teclas: escribe e.key en #tecla y e.code en #codigo, y marca #mayus, #ctrl y #alt con
-//       marcar() según e.shiftKey, e.ctrlKey y e.altKey. Rastro en la consola con los dos valores.
 teclas.addEventListener("keydown", (e) => {
   tecla.textContent = e.key;
   codigo.textContent = e.code;
@@ -95,10 +101,7 @@ teclas.addEventListener("keydown", (e) => {
   marcar(alt, e.altKey);
   console.log(`Ejercicio 2  Tecla: ${e.key}, Código: ${e.code}`);
 });
-// TODO: keydown en #soloCifras. Si la tecla es un carácter (e.key.length === 1), no es una cifra y no se está
-//       pulsando Ctrl (e.ctrlKey), cancélala con e.preventDefault() y explica en #aviso2 qué ha pasado,
-//       por ejemplo: «a» no es una cifra: no se escribe. Si no, vacía #aviso2.
-//       Las teclas especiales (Backspace, Tab, las flechas) tienen nombres largos: así siguen funcionando.
+
 soloCifras.addEventListener("keydown", (e) => {
   if (e.key.length === 1 && !/[0-9]/.test(e.key) && !e.ctrlKey) {
     e.preventDefault();
@@ -107,8 +110,7 @@ soloCifras.addEventListener("keydown", (e) => {
     aviso2.textContent = "";
   }
 });
-// TODO: el atajo. keydown en document: si e.key es "Escape", limpia los registros de los ejercicios 1 y 3,
-//       la casilla #teclas y las etiquetas #tecla y #codigo (vuelven a «–»).
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     limpiarRegistro1();
@@ -141,20 +143,17 @@ function anotar3(e, fase) {
   console.log(`Ejercicio 3 · ${li.textContent}`);
 }
 
-// TODO: a cada caja (#exterior, #medio, #interior: querySelectorAll y forEach) engánchale DOS manejadores de click:
-//       · uno en la fase de captura (true como tercer parámetro) que, si #verCaptura está marcada (checked),
-//         llame a anotar3(e, "captura");
-//       · otro en la de burbujeo (sin tercer parámetro) que llame a anotar3(e, "burbujeo") y que, si #pararEnMedio
-//         está marcada y la caja que escucha es #medio (e.currentTarget.id), pare la propagación con
-//         e.stopPropagation(). Para que se vea, añade « → stopPropagation()» a la última línea:
-//         registro3.lastElementChild.append(" → stopPropagation()").
 document.querySelectorAll("#exterior, #medio, #interior").forEach((caja) => {
   //fase de captura
-  caja.addEventListener("click", (e) => {
-    if (verCaptura.checked) {
-      anotar3(e, "captura");
-    }
-  }, true);
+  caja.addEventListener(
+    "click",
+    (e) => {
+      if (verCaptura.checked) {
+        anotar3(e, "captura");
+      }
+    },
+    true,
+  );
   //fase de burbujeo
   caja.addEventListener("click", (e) => {
     anotar3(e, "burbujeo");
@@ -178,12 +177,9 @@ function actualizarTotal() {
     `${hechas} de ${ideas.children.length}`;
 }
 
-// TODO: crea un <li> como los del HTML (copia sus clases) con un <span class="flex-grow-1"> para el texto y un
-//       <button type="button" class="btn-close" aria-label="Borrar">, y añádelo a #ideas.
-//       Ojo: sin addEventListener. De los clics ya se encarga la lista.
 function crearIdea(texto) {
   const li = document.createElement("li");
-  li.classList.add("list-group-item", "d-flex", "align-items-center", "py-1");
+  li.classList.add("list-group-item", "d-flex", "align-items-center", "gap-2");
   const span = document.createElement("span");
   span.classList.add("flex-grow-1");
   span.textContent = texto;
@@ -196,10 +192,6 @@ function crearIdea(texto) {
   console.log(`Ejercicio 4 · Idea creada: "${texto}"`);
 }
 
-// TODO: submit de #formIdea: cancela el envío. Si #idea está vacía (trim), márcala con "is-invalid" (el aviso ya
-//       está en el HTML) y no sigas. Si no, quítale "is-invalid", llama a crearIdea(), vacía el formulario con
-//       e.target.reset() y llama a actualizarTotal().
-//       Y al escribir en #idea (evento input), quítale "is-invalid".
 document.querySelector("#formIdea").addEventListener("submit", (e) => {
   e.preventDefault();
   const texto = idea.value.trim();
@@ -215,15 +207,10 @@ document.querySelector("#formIdea").addEventListener("submit", (e) => {
 idea.addEventListener("input", () => {
   idea.classList.remove("is-invalid");
 });
-// TODO: la delegación. UN solo manejador de click en #ideas, no uno en cada <li>:
-//       · const li = e.target.closest("li"); si es null, no hagas nada;
-//       · si lo pulsado (e.target) tiene la clase "btn-close", borra el li con remove();
-//       · si no, alterna en el li las clases "text-decoration-line-through" y "text-body-secondary";
-//       · al final, actualizarTotal().
-//       Comprueba que funciona igual con las dos ideas del HTML que con las que añades.
+
 ideas.addEventListener("click", (e) => {
   const li = e.target.closest("li");
-  if (li===null) return;
+  if (li === null) return;
   if (e.target.classList.contains("btn-close")) {
     li.remove();
   } else {
@@ -242,23 +229,12 @@ actualizarTotal();
 // ^ y $: la expresión tiene que cubrir el texto entero, no solo un trozo
 const REGLAS = {
   dni: /^[0-9]{8}[A-Z]$/i, // ya está hecha: es el modelo
-  // TODO: cp: cinco cifras y, al principio, una provincia de 01 a 52. Pista: tres posibilidades
-  //       entre paréntesis y separadas por | : 0 y una cifra de 1 a 9, de 1 a 4 y cualquier cifra, 5 y de 0 a 2.
   cp: /^(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}$/,
-  // TODO: telefono: nueve cifras; la primera, 6, 7, 8 o 9.
   telefono: /^[6789][0-9]{8}$/,
-  // TODO: matricula: cuatro cifras, un espacio opcional (?) y tres consonantes, sin vocales, Ñ ni Q.
   matricula: /^[0-9]{4}\s?[BCDFGHJKLMNPRSTVWXYZ]{3}$/i,
-  // TODO: correo: algo, una @, algo, un punto y al menos dos letras al final ({2,}, no {2,4}).
-  //       Constrúyela por partes y pruébala en regex101.com antes de ponerla aquí.
-  correo: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+  correo: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
 };
 
-// TODO: delegación otra vez. UN solo manejador del evento input en #comprobador (el input de los campos sube):
-//       · el campo es e.target y su expresión, REGLAS[e.target.id];
-//       · escribe la expresión en #patron con String();
-//       · si el valor (trim) está vacío, quita "is-valid" e "is-invalid" y no sigas;
-//       · si no, compruébalo con test() y pon "is-valid" o "is-invalid" (classList.toggle con segundo parámetro).
 document.querySelector("#comprobador").addEventListener("input", (e) => {
   const campo = e.target;
   const regla = REGLAS[campo.id];
@@ -271,22 +247,20 @@ document.querySelector("#comprobador").addEventListener("input", (e) => {
   const esValido = regla.test(valor);
   campo.classList.toggle("is-valid", esValido);
   campo.classList.toggle("is-invalid", !esValido);
-  console.log(`Ejercicio 5 · Campo: ${campo.id}, Valor: "${valor}", Patrón: ${regla}, Válido: ${esValido}`);
+  console.log(
+    `Ejercicio 5 · Campo: ${campo.id}, Valor: "${valor}", Patrón: ${regla}, Válido: ${esValido}`,
+  );
 });
 
-// TODO: clic en #ocultar, con la expresión /[6789][0-9]{8}/g (la g: todas las coincidencias, no solo la primera):
-//       · match() sobre el texto de #texto5 para contar los teléfonos (ojo: devuelve null si no hay ninguno);
-//       · replace() para cambiarlos por "*********" y escribir el resultado en #resultado5;
-//       · el total en #aviso5: «Teléfonos ocultados: 3.».
-//       Después prueba a quitar la g: ¿qué cambia?
 document.querySelector("#ocultar").addEventListener("click", () => {
-  const texto = document.querySelector("#texto5").textContent;
+  const texto = document.querySelector("#texto5").value;
   const regex = /[6789][0-9]{8}/g;
-  const coincidencias = texto.match(regex);
-  const total = coincidencias ? coincidencias.length : 0;
+  const coincidencias = texto.match(regex); // array, o null si no hay ninguno
+  const total = coincidencias === null ? 0 : coincidencias.length;
   const resultado = texto.replace(regex, "*********");
   document.querySelector("#resultado5").textContent = resultado;
-  document.querySelector("#aviso5").textContent = `Teléfonos ocultados: ${total}.`;
+  document.querySelector("#aviso5").textContent =
+    `Teléfonos ocultados: ${total}.`;
   console.log(`Ejercicio 5 · Teléfonos ocultados: ${total}`);
 });
 // ============================================================
@@ -302,16 +276,19 @@ function guardarCookie(nombre, valor) {
   document.cookie = `${nombre}=${encodeURIComponent(valor)}; max-age=${TREINTA_DIAS}; path=/; SameSite=Lax`;
 }
 
-// TODO: devuelve el valor de la cookie con ese nombre, decodificado con decodeURIComponent(), o null si no está.
-//       document.cookie es un texto: "tema=oscuro; nombre=Luc%C3%ADa". Trocéalo con split("; ") y busca con
-//       find() el trozo que empieza (startsWith) por `${nombre}=`. El valor es todo lo que va detrás de ese "=":
-//       no uses split("="), que se pierde lo que haya detrás de un segundo "=".
 function leerCookie(nombre) {
-  
+  const cookies = document.cookie.split("; ");
+  const cookie = cookies.find((c) => c.startsWith(`${nombre}=`));
+  if (cookie === undefined) {
+    return null;
+  }
+  return decodeURIComponent(cookie.substring(nombre.length + 1));
 }
 
-// TODO: vuelve a escribir la cookie vacía, con max-age=0 y el mismo path=/.
-function borrarCookie(nombre) {}
+//borra cookie
+function borrarCookie(nombre) {
+  document.cookie = `${nombre}=; max-age=0; path=/; SameSite=Lax`;
+}
 
 // Ya está hecha: pone toda la página en tema claro u oscuro (el atributo data-bs-theme de Bootstrap)
 function aplicarTema(tema) {
@@ -321,18 +298,51 @@ function aplicarTema(tema) {
   );
 }
 
-// TODO: lee las cookies "nombre" y "tema" y:
-//       · aplica el tema (si no hay cookie, el claro) y marca su botón: #temaClaro o #temaOscuro (checked);
-//       · pon el nombre en #nombre6 (o vacía la casilla si no hay);
-//       · escribe en #saludo «Hola, Lucía. Tu tema es el oscuro.» o «No hay preferencias guardadas.»;
-//       · enseña en #verCookies lo que hay en document.cookie, o «(vacío)».
-function mostrarPreferencias() {}
+//lee las cookies y las muestra
+function mostrarPreferencias() {
+  const nombre = leerCookie("nombre");
+  let tema = leerCookie("tema");
+  if (tema === null) {
+    tema = "claro"; // sin cookie, el tema por defecto
+  }
 
-// TODO: submit de #formPrefs: cancela el envío. Si #nombre6 está vacío (trim), "is-invalid" y no sigas.
-//       Si no, guarda las cookies "nombre" y "tema" (el valor del radio marcado: [name='tema']:checked)
-//       y llama a mostrarPreferencias().
+  aplicarTema(tema);
+  document.querySelector(
+    tema === "oscuro" ? "#temaOscuro" : "#temaClaro",
+  ).checked = true;
+  nombre6.value = nombre === null ? "" : nombre;
 
-// TODO: clic en #borrarPrefs: borra las dos cookies, vacía el formulario con reset() y llama a mostrarPreferencias().
+  const saludo =
+    nombre === null
+      ? "No hay preferencias guardadas."
+      : `Hola, ${nombre}. Tu tema es el ${tema}.`;
+  document.querySelector("#saludo").textContent = saludo;
 
+  document.querySelector("#verCookies").textContent =
+    document.cookie === "" ? "(vacío)" : document.cookie;
+  console.log(`Ejercicio 6 · Cookies: ${document.cookie}`);
+}
+
+// submit formulario de preferenicias
+formPrefs.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nombre = nombre6.value.trim();
+  if (nombre === "") {
+    nombre6.classList.add("is-invalid");
+    return;
+  }
+  nombre6.classList.remove("is-invalid");
+  const tema = document.querySelector("[name='tema']:checked").value;
+  guardarCookie("nombre", nombre);
+  guardarCookie("tema", tema);
+  mostrarPreferencias();
+});
+//borrar cookies y resetear el formulario
+document.querySelector("#borrarPrefs").addEventListener("click", () => {
+  borrarCookie("nombre");
+  borrarCookie("tema");
+  formPrefs.reset();
+  mostrarPreferencias();
+});
 // Al cargar la página: lo que haya guardado de la otra vez
 mostrarPreferencias();
